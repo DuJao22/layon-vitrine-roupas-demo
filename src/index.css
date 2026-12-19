@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-canvas: #fafaf8;
+  --color-surface: #f2f1ed;
+  --color-surface-strong: #e8e6e0;
+  --color-line: #e2e0d9;
+  --color-line-strong: #cac7be;
+  --color-ink: #141413;
+  --color-ink-muted: #595853;
+  --color-ink-subtle: #73726c;
+  --color-accent: #6e1f2a;
+  --color-accent-soft: #f5ebed;
+  --color-whatsapp: #14532d;
+  --color-whatsapp-hover: #0f3f22;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  body {
+    overflow-x: clip;
+    min-height: 100svh;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+/* Trilho contínuo do hero (Product Rail Gallery) — GPU only (transform) */
+@keyframes rail-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.product-rail-track {
+  display: flex;
+  width: max-content;
+  animation: rail-marquee 42s linear infinite;
+  will-change: transform;
+}
+
+.product-rail-viewport:hover .product-rail-track,
+.product-rail-viewport:focus-within .product-rail-track {
+  animation-play-state: paused;
+}
+
+/* Animação leve de entrada para o conteúdo editorial */
+@keyframes editorial-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-editorial-rise {
+  animation: editorial-rise 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-editorial-delay-1 {
+  animation-delay: 80ms;
+}
+
+.animate-editorial-delay-2 {
+  animation-delay: 160ms;
+}
+
+/* Scroll reveal leve acionado por IntersectionObserver */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Utilitário para barra horizontal de categorias no celular */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Respeita preferência de movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .product-rail-track {
+    animation: none;
+  }
+  .animate-editorial-rise,
+  .reveal-on-scroll {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
