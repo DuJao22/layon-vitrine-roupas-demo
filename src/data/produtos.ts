@@ -67,6 +67,8 @@ export interface PlacaEditorialConfig {
   tracoHex: string;
   destaqueHex: string;
   tecidoEtiqueta: string;
+  /** Rótulo no rodapé da placa; demos usam "Demo", loja real usa o dela */
+  rotuloPlaca?: string;
 }
 
 export interface Produto {
@@ -74,7 +76,7 @@ export interface Produto {
   codigo: string;
   nome: string;
   /** Categoria principal da peça */
-  categoria: Exclude<Categoria, 'Todas' | 'Novidades' | 'Promoções'>;
+  categoria: Exclude<Categoria, 'Todas' | 'Promoções'>;
   /** Exibe a peça também na aba Novidades */
   novidade?: boolean;
   /** Preço atual (ou promocional quando precoOriginal existir) */
@@ -430,8 +432,10 @@ export function montarMensagemWhatsApp(params: {
   endereco: string;
   pagamento: string;
   nomeLoja?: string;
+  /** false em loja real (self-service): mensagem sem selo de demonstração */
+  demonstrativa?: boolean;
 }): string {
-  const { itens, nomeCliente, tipoEntrega, endereco, pagamento, nomeLoja } = params;
+  const { itens, nomeCliente, tipoEntrega, endereco, pagamento, nomeLoja, demonstrativa = true } = params;
   const total = itens.reduce((acc, item) => acc + item.preco * item.quantidade, 0);
 
   const linhasItens = itens.map(
@@ -447,7 +451,7 @@ export function montarMensagemWhatsApp(params: {
       : 'Modalidade: Retirada na loja';
 
   return [
-    `Olá, ${nomeLoja ?? WHATSAPP_CONFIG.nomeLoja}! Gostaria de finalizar este pedido (demonstração):`,
+    `Olá, ${nomeLoja ?? WHATSAPP_CONFIG.nomeLoja}! Gostaria de finalizar este pedido${demonstrativa ? ' (demonstração)' : ''}:`,
     '',
     '*Itens do pedido:*',
     ...linhasItens,
@@ -459,6 +463,6 @@ export function montarMensagemWhatsApp(params: {
     blocoEntrega,
     `Forma de pagamento: ${pagamento}`,
     '',
-    '_Observação: pedido gerado na vitrine demonstrativa._',
+    demonstrativa ? '_Observação: pedido gerado na vitrine demonstrativa._' : '_Pedido gerado na vitrine digital da loja._',
   ].join('\n');
 }

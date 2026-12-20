@@ -16,6 +16,9 @@ export interface Loja {
   whatsapp: string;
   instagram?: string;
   demonstrativa: boolean;
+  /** Cartão fidelidade da loja real (self-service); demos usam o padrão */
+  premio?: string;
+  metaSelos?: number;
   /** Paleta da marca da loja (logo/cores de referência do Instagram dela) */
   tema?: { accent: string; accentSoft: string; canvas: string };
   produtos: Produto[];
