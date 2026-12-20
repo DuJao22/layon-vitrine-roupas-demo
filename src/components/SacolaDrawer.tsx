@@ -26,6 +26,7 @@ interface SacolaDrawerProps {
   onAtualizarQuantidade: (chave: string, novaQtd: number) => void;
   onRemoverItem: (chave: string) => void;
   onIrParaCatalogo: () => void;
+  demonstrativa?: boolean;
 }
 
 const FORMAS_PAGAMENTO = [
@@ -43,6 +44,7 @@ export function SacolaDrawer({
   onAtualizarQuantidade,
   onRemoverItem,
   onIrParaCatalogo,
+  demonstrativa = true,
 }: SacolaDrawerProps) {
   const [etapa, setEtapa] = useState<'sacola' | 'checkout'>('sacola');
   const [nomeCliente, setNomeCliente] = useState('');
@@ -92,8 +94,9 @@ export function SacolaDrawer({
         endereco,
         pagamento,
         nomeLoja,
+        demonstrativa,
       }),
-    [itens, nomeCliente, tipoEntrega, endereco, pagamento, nomeLoja]
+    [itens, nomeCliente, tipoEntrega, endereco, pagamento, nomeLoja, demonstrativa]
   );
 
   const linkWhatsApp = `https://wa.me/${whatsappNumero}?text=${encodeURIComponent(mensagemWhatsApp)}`;
@@ -295,7 +298,9 @@ export function SacolaDrawer({
               </button>
 
               <p className="text-[12px] text-ink-subtle text-center">
-                Valores de exemplo · nenhum pagamento é cobrado neste site.
+                {demonstrativa
+                  ? 'Valores de exemplo · nenhum pagamento é cobrado neste site.'
+                  : 'Pagamento combinado com a loja no WhatsApp · nada é cobrado neste site.'}
               </p>
             </div>
           </>
@@ -310,7 +315,7 @@ export function SacolaDrawer({
                     {totalItens} {totalItens === 1 ? 'peça' : 'peças'}
                   </span>
                   <span className="mx-1.5" aria-hidden="true">·</span>
-                  <span>Pedido demonstrativo</span>
+                  <span>{demonstrativa ? 'Pedido demonstrativo' : 'Resumo do pedido'}</span>
                 </div>
                 <span className="text-[15px] font-semibold text-ink tabular-nums">
                   {formatarPreco(subtotal)}
@@ -432,8 +437,14 @@ export function SacolaDrawer({
 
               {/* Aviso de demonstração do número */}
               <p className="text-[12px] leading-[1.5] text-ink-subtle pt-1">
-                Ao continuar, o WhatsApp será aberto com a mensagem montada para o número
-                demonstrativo configurável em <code className="font-mono text-ink-muted">src/data/produtos.ts</code>.
+                {demonstrativa ? (
+                  <>
+                    Ao continuar, o WhatsApp será aberto com a mensagem montada para o número
+                    demonstrativo configurável em <code className="font-mono text-ink-muted">src/data/produtos.ts</code>.
+                  </>
+                ) : (
+                  'Ao continuar, o WhatsApp será aberto com a mensagem do pedido pronta para enviar à loja.'
+                )}
               </p>
             </div>
 

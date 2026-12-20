@@ -19,9 +19,10 @@ interface ProdutoModalProps {
     cor: CorOpcao;
     quantidade: number;
   }) => void;
+  demonstrativa?: boolean;
 }
 
-export function ProdutoModal({ produto, onFechar, onAdicionar }: ProdutoModalProps) {
+export function ProdutoModal({ produto, onFechar, onAdicionar, demonstrativa = true }: ProdutoModalProps) {
   const [tamanho, setTamanho] = useState<Tamanho | null>(null);
   const [cor, setCor] = useState<CorOpcao | null>(null);
   const [quantidade, setQuantidade] = useState(1);
@@ -145,7 +146,7 @@ export function ProdutoModal({ produto, onFechar, onAdicionar }: ProdutoModalPro
                 )}
               </div>
               <p className="mt-1 text-[13px] text-ink-muted tabular-nums">
-                {formatarParcelamento(produto.preco)} (exemplo)
+                {formatarParcelamento(produto.preco)}{demonstrativa ? ' (exemplo)' : ''}
               </p>
 
               <p className="mt-5 text-[14px] sm:text-[15px] leading-[1.6] text-ink-muted">

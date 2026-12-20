@@ -267,7 +267,7 @@ export function ProdutoMidia({
           style={{ borderColor: `${config.tracoHex}22`, color: config.tracoHex }}
         >
           <span className="truncate opacity-80">{config.tecidoEtiqueta}</span>
-          <span className="font-display italic text-[13px] opacity-85 shrink-0">Demo</span>
+          <span className="font-display italic text-[13px] opacity-85 shrink-0">{config.rotuloPlaca ?? 'Demo'}</span>
         </div>
       )}
     </div>

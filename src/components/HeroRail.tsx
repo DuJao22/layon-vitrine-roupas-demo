@@ -12,6 +12,7 @@ interface HeroRailProps {
   onSelecionarProduto: (produto: Produto) => void;
   onVerColecao: () => void;
   onVerPromocoes: () => void;
+  demonstrativa?: boolean;
 }
 
 export function HeroRail({
@@ -20,6 +21,7 @@ export function HeroRail({
   onSelecionarProduto,
   onVerColecao,
   onVerPromocoes,
+  demonstrativa = true,
 }: HeroRailProps) {
   // Duplicação controlada para loop suave contínuo do trilho de produtos
   const itensTrilho = [...produtosDestaque, ...produtosDestaque];
@@ -36,7 +38,7 @@ export function HeroRail({
         <div className="relative mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 pt-8 pb-6 sm:pt-12 lg:pt-16 grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
           <div className="animate-editorial-rise min-w-0">
             <p className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.22em] text-accent">
-              <span className="h-[2px] w-8 bg-accent" aria-hidden="true" /> Catálogo digital · demonstração
+              <span className="h-[2px] w-8 bg-accent" aria-hidden="true" /> Catálogo digital{demonstrativa ? ' · demonstração' : ''}
             </p>
             <h1 className="font-display uppercase text-[clamp(2.6rem,11vw,5.2rem)] leading-[0.95] text-ink mt-3 break-words">
               {nomeLoja}

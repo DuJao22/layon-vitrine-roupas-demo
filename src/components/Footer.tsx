@@ -26,14 +26,23 @@ export function Footer({ nomeLoja, instagram, demonstrativa, onIrParaCategoria }
                 @{instagram}
               </a>
             )}
-            <p className="mt-3 text-[14px] leading-[1.6] text-ink-muted max-w-[52ch]">
-              Loja demonstrativa criada para apresentar experiência de vitrine e catálogo digital
-              mobile-first com envio de pedido organizado para o WhatsApp.
-            </p>
-            <p className="mt-3 text-[13px] leading-[1.55] text-ink-subtle max-w-[56ch]">
-              Aviso: todos os produtos, fotos, descrições, preços e condições de parcelamento são
-              apenas exemplos fictícios. Nenhuma venda real é realizada nesta página.
-            </p>
+            {demonstrativa ? (
+              <>
+                <p className="mt-3 text-[14px] leading-[1.6] text-ink-muted max-w-[52ch]">
+                  Loja demonstrativa criada para apresentar experiência de vitrine e catálogo digital
+                  mobile-first com envio de pedido organizado para o WhatsApp.
+                </p>
+                <p className="mt-3 text-[13px] leading-[1.55] text-ink-subtle max-w-[56ch]">
+                  Aviso: todos os produtos, fotos, descrições, preços e condições de parcelamento são
+                  apenas exemplos fictícios. Nenhuma venda real é realizada nesta página.
+                </p>
+              </>
+            ) : (
+              <p className="mt-3 text-[14px] leading-[1.6] text-ink-muted max-w-[52ch]">
+                Catálogo digital da loja: escolha tamanho e cor, monte a sacola e finalize o pedido
+                direto no WhatsApp. Pagamento e entrega são combinados com a loja na conversa.
+              </p>
+            )}
           </div>
 
           <div className="md:col-span-3">
@@ -69,7 +78,7 @@ export function Footer({ nomeLoja, instagram, demonstrativa, onIrParaCategoria }
         </div>
 
         <div className="mt-10 pt-6 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[13px] text-ink-muted">
-          <p className="font-medium text-ink">demonstração Layon Dev</p>
+          <p className="font-medium text-ink">{demonstrativa ? 'demonstração Layon Dev' : 'vitrine Layon Dev'}</p>
           <p>{nomeLoja}{demonstrativa ? ' — loja demonstrativa · produtos e preços de exemplo' : ''} · vitrine Layon Dev</p>
         </div>
       </div>
