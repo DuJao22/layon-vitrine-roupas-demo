@@ -52,7 +52,7 @@ export function HeroRail({
               <button
                 type="button"
                 onClick={onVerColecao}
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 bg-ink text-canvas text-[14px] font-medium rounded-sm hover:bg-ink/88 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 bg-accent text-white text-[14px] font-medium rounded-sm hover:bg-ink/88 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
               >
                 <span>Ver a coleção</span>
                 <ArrowDownRight className="w-4 h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
@@ -85,7 +85,13 @@ export function HeroRail({
           aria-hidden="true"
         />
 
-        <div className="product-rail-track flex gap-4 sm:gap-5 px-4 sm:px-6">
+        {/* Barra do trilho de roupas (Product Rail Gallery, 21st.dev) */}
+        <div aria-hidden="true" className="relative mx-4 sm:mx-6 mb-1">
+          <div className="rail-bar" />
+          <div className="absolute inset-x-0 top-[7px] h-3 rounded-full bg-ink/10 blur-[5px]" />
+        </div>
+
+        <div className="product-rail-track flex gap-4 sm:gap-5 px-4 sm:px-6 pt-5">
           {itensTrilho.map((produto, idx) => {
             const desconto = calcularDescontoPercentual(produto.preco, produto.precoOriginal);
             const duplicado = idx >= produtosDestaque.length;
@@ -99,7 +105,12 @@ export function HeroRail({
                 tabIndex={duplicado ? -1 : 0}
                 className="group text-left w-[220px] sm:w-[260px] lg:w-[285px] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas cursor-pointer"
               >
-                <div className="relative aspect-[3/4] w-full overflow-hidden bg-surface">
+                {/* Gancho do cabide pendurado na barra */}
+                <span aria-hidden="true" className="relative z-10 mx-auto -mb-1 block h-6 w-px bg-ink/35">
+                  <span className="absolute -top-[7px] left-1/2 h-[13px] w-[13px] -translate-x-1/2 rounded-full border-2 border-ink/35 border-b-transparent" />
+                </span>
+                <div className="rail-swing" style={{ animationDelay: `${(idx % 5) * 0.7}s` }}>
+                <div className="rail-turn relative aspect-[3/4] w-full overflow-hidden bg-surface">
                   <ProdutoMidia
                     imagem={produto.imagem}
                     alt={produto.altImagem ?? produto.nome}
@@ -110,10 +121,11 @@ export function HeroRail({
                     imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.035]"
                   />
                   {desconto && (
-                    <span className="absolute top-3 left-3 bg-accent text-white text-[11px] font-medium px-2.5 py-1 tracking-[0.02em] tabular-nums">
+                    <span className="rail-tag absolute top-3 left-3 bg-accent text-white text-[11px] font-medium px-2.5 py-1 tracking-[0.02em] tabular-nums">
                       -{desconto}%
                     </span>
                   )}
+                </div>
                 </div>
 
                 <div className="pt-3 flex items-baseline justify-between gap-3">
