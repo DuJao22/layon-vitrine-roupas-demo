@@ -105,13 +105,54 @@
   display: none;
 }
 
+
+/* --- Product Rail Gallery (21st.dev #43000) adaptado ---
+   Barra do trilho com sombra difusa, gancho de cabide desenhado,
+   balanço pendular a partir do gancho e virada em perspectiva:
+   peça em repouso levemente de lado, de frente no hover/foco. */
+.rail-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #d8d4cc 0%, #a9a49a 45%, #7c776d 100%);
+  box-shadow: 0 10px 14px -6px rgb(20 20 19 / 0.35);
+}
+.rail-swing {
+  transform-origin: 50% 0;
+  animation: rail-swing 5.2s ease-in-out infinite alternate;
+}
+@keyframes rail-swing {
+  from { transform: rotate(-0.7deg); }
+  to { transform: rotate(0.7deg); }
+}
+.rail-turn {
+  transform: perspective(900px) rotateY(-9deg);
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.55s ease;
+  box-shadow: 14px 18px 28px -18px rgb(20 20 19 / 0.45);
+}
+.group:hover .rail-turn,
+.group:focus-visible .rail-turn {
+  transform: perspective(900px) rotateY(0deg) translateY(-4px);
+  box-shadow: 0 26px 36px -20px rgb(20 20 19 / 0.5);
+}
+.rail-tag {
+  transform: rotate(-12deg);
+  transform-origin: top center;
+  box-shadow: 0 6px 12px -6px rgb(20 20 19 / 0.5);
+}
+
 /* Respeita preferência de movimento reduzido */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .product-rail-track {
+  .product-rail-track,
+  .rail-swing {
     animation: none;
+  }
+  .rail-turn {
+    transform: none;
+    transition: none;
   }
   .animate-editorial-rise,
   .reveal-on-scroll {
