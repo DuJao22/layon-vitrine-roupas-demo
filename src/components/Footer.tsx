@@ -2,24 +2,30 @@ import type { Categoria } from '../data/produtos';
 
 interface FooterProps {
   nomeLoja: string;
+  instagram?: string;
   demonstrativa?: boolean;
   onIrParaCategoria: (categoria: Categoria) => void;
 }
 
-export function Footer({ nomeLoja, demonstrativa, onIrParaCategoria }: FooterProps) {
+export function Footer({ nomeLoja, instagram, demonstrativa, onIrParaCategoria }: FooterProps) {
   const navegar = (categoria: Categoria) => {
     onIrParaCategoria(categoria);
     document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
-    <footer id="rodape" className="w-full bg-surface/70 border-t border-line text-ink">
+    <footer id="rodape" className="w-full bg-black border-t border-line text-ink">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
           <div className="md:col-span-6">
-            <p className="font-display text-3xl font-medium tracking-[0.03em] text-ink">
-              {nomeLoja}
+            <p className="font-display uppercase text-4xl leading-none text-ink">
+              {nomeLoja}<span className="text-accent">.</span>
             </p>
+            {instagram && (
+              <a href={`https://instagram.com/${instagram}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-[44px] items-center gap-2 text-[14px] font-bold text-accent hover:underline underline-offset-4">
+                @{instagram}
+              </a>
+            )}
             <p className="mt-3 text-[14px] leading-[1.6] text-ink-muted max-w-[52ch]">
               Loja demonstrativa criada para apresentar experiência de vitrine e catálogo digital
               mobile-first com envio de pedido organizado para o WhatsApp.

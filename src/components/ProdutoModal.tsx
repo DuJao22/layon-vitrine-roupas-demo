@@ -112,7 +112,7 @@ export function ProdutoModal({ produto, onFechar, onAdicionar }: ProdutoModalPro
               loading="eager"
             />
             {desconto && (
-              <span className="absolute top-3 left-3 bg-accent text-white text-[12px] font-medium px-3 py-1 tracking-[0.02em] tabular-nums">
+              <span className="absolute top-3 left-3 bg-accent text-on-accent text-[12px] font-medium px-3 py-1 tracking-[0.02em] tabular-nums">
                 Promoção -{desconto}%
               </span>
             )}

@@ -30,43 +30,53 @@ export function HeroRail({
       aria-label="Apresentação da coleção"
       className="relative w-full border-b border-line bg-canvas overflow-x-clip"
     >
-      {/* Bloco Editorial Superior */}
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 pt-8 pb-8 sm:pt-12 sm:pb-10 lg:pt-16 lg:pb-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
-          <div className="lg:col-span-8 animate-editorial-rise">
-            <p className="text-[12px] sm:text-[13px] font-medium text-ink-muted tracking-[0.04em] mb-3">
-              Vitrine Digital · Loja Demonstrativa
+      {/* Hero promocional estilo flyer streetwear */}
+      <div className="relative overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute -top-10 -right-16 h-64 w-64 rounded-full bg-accent/25 blur-3xl" />
+        <div className="relative mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 pt-8 pb-6 sm:pt-12 lg:pt-16 grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
+          <div className="animate-editorial-rise min-w-0">
+            <p className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.22em] text-accent">
+              <span className="h-[2px] w-8 bg-accent" aria-hidden="true" /> Catálogo digital · demonstração
             </p>
-            <h1 className="font-display text-[clamp(2.85rem,7.2vw,5.6rem)] font-medium leading-[0.94] tracking-[-0.02em] text-ink">
+            <h1 className="font-display uppercase text-[clamp(2.6rem,11vw,5.2rem)] leading-[0.95] text-ink mt-3 break-words">
               {nomeLoja}
             </h1>
-          </div>
-
-          <div className="lg:col-span-4 flex flex-col gap-5 animate-editorial-rise animate-editorial-delay-1">
-            <p className="text-[15px] sm:text-[16px] leading-[1.6] text-ink-muted max-w-[38ch]">
-              Alfaiataria fluida, linho natural e silhuetas atemporais reunidas em um catálogo
-              pensado para escolher rápido e finalizar direto pelo WhatsApp.
+            <p className="font-display uppercase text-[clamp(1.4rem,6vw,2.4rem)] leading-[1.02] mt-2">
+              <span className="texto-contorno">Escolha</span>{' '}
+              <span className="text-accent">seu estilo</span>
             </p>
-
-            <div className="flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={onVerColecao}
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 bg-accent text-white text-[14px] font-medium rounded-sm hover:bg-ink/88 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
-              >
-                <span>Ver a coleção</span>
-                <ArrowDownRight className="w-4 h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+            <p className="text-[14px] sm:text-[15px] leading-[1.6] text-ink-muted mt-4 max-w-[42ch]">
+              Peças com foto, preço, tamanho e cor numa página só. Monte a sacola e finalize
+              o pedido direto no WhatsApp da loja.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 mt-6">
+              <button type="button" onClick={onVerColecao} className="inline-flex items-center justify-center gap-2 min-h-[50px] px-8 bg-accent text-on-accent text-[14px] font-extrabold uppercase tracking-[0.04em] rounded-full hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
+                Ver a coleção
+                <ArrowDownRight className="w-4 h-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
               </button>
-
-              <button
-                type="button"
-                onClick={onVerPromocoes}
-                className="min-h-[44px] px-1 text-[14px] font-medium text-ink underline underline-offset-4 decoration-line-strong hover:decoration-ink transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
-              >
-                Ver promoções
+              <button type="button" onClick={onVerPromocoes} className="min-h-[50px] px-6 text-[14px] font-extrabold uppercase tracking-[0.04em] text-ink border border-line-strong rounded-full hover:border-accent hover:text-accent transition-colors cursor-pointer whitespace-nowrap">
+                Promoções
               </button>
             </div>
           </div>
+          {produtosDestaque[0] && (
+            <button type="button" onClick={() => onSelecionarProduto(produtosDestaque[0])} className="group relative block w-full max-w-[420px] mx-auto sm:mx-0 sm:justify-self-end cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label={`Ver ${produtosDestaque[0].nome}`}>
+              <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface rounded-2xl">
+                <ProdutoMidia imagem={produtosDestaque[0].imagem} alt={produtosDestaque[0].altImagem ?? produtosDestaque[0].nome} nome={produtosDestaque[0].nome} codigo={produtosDestaque[0].codigo} placaEditorial={produtosDestaque[0].placaEditorial} loading="eager" imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+                <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4 text-left">
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-accent">Destaque</p>
+                  <p className="font-display uppercase text-xl text-white leading-tight mt-1">{produtosDestaque[0].nome}</p>
+                  <p className="text-[15px] font-extrabold text-white tabular-nums">{formatarPreco(produtosDestaque[0].preco)}</p>
+                </div>
+              </div>
+              {(() => { const d = calcularDescontoPercentual(produtosDestaque[0].preco, produtosDestaque[0].precoOriginal); return d ? (
+                <span className="absolute -top-3 -right-2 sm:-right-3 h-20 w-20 rotate-12 rounded-full bg-accent text-on-accent flex flex-col items-center justify-center font-display leading-none shadow-xl">
+                  <span className="text-[10px] uppercase tracking-[0.14em]">até</span>
+                  <span className="text-2xl">-{d}%</span>
+                </span>) : null; })()}
+            </button>
+          )}
         </div>
       </div>
 
@@ -106,8 +116,8 @@ export function HeroRail({
                 className="group text-left w-[220px] sm:w-[260px] lg:w-[285px] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas cursor-pointer"
               >
                 {/* Gancho do cabide pendurado na barra */}
-                <span aria-hidden="true" className="relative z-10 mx-auto -mb-1 block h-6 w-px bg-ink/35">
-                  <span className="absolute -top-[7px] left-1/2 h-[13px] w-[13px] -translate-x-1/2 rounded-full border-2 border-ink/35 border-b-transparent" />
+                <span aria-hidden="true" className="relative z-10 mx-auto -mb-1 block h-6 w-px bg-ink/40">
+                  <span className="absolute -top-[7px] left-1/2 h-[13px] w-[13px] -translate-x-1/2 rounded-full border-2 border-ink/40 border-b-transparent" />
                 </span>
                 <div className="rail-swing" style={{ animationDelay: `${(idx % 5) * 0.7}s` }}>
                 <div className="rail-turn relative aspect-[3/4] w-full overflow-hidden bg-surface">
@@ -121,7 +131,7 @@ export function HeroRail({
                     imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.035]"
                   />
                   {desconto && (
-                    <span className="rail-tag absolute top-3 left-3 bg-accent text-white text-[11px] font-medium px-2.5 py-1 tracking-[0.02em] tabular-nums">
+                    <span className="rail-tag absolute top-3 left-3 bg-accent text-on-accent text-[11px] font-extrabold px-2.5 py-1 rounded-full tabular-nums">
                       -{desconto}%
                     </span>
                   )}
@@ -129,10 +139,10 @@ export function HeroRail({
                 </div>
 
                 <div className="pt-3 flex items-baseline justify-between gap-3">
-                  <span className="text-[13px] font-medium text-ink truncate group-hover:underline underline-offset-4">
+                  <span className="text-[13px] font-bold uppercase text-ink truncate group-hover:underline underline-offset-4">
                     {produto.nome}
                   </span>
-                  <span className="text-[13px] font-medium text-ink-muted tabular-nums shrink-0">
+                  <span className="text-[14px] font-extrabold text-ink tabular-nums shrink-0">
                     {formatarPreco(produto.preco)}
                   </span>
                 </div>

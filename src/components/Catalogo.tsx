@@ -15,6 +15,8 @@ import { ProdutoMidia } from './ProdutoMidia';
 
 interface CatalogoProps {
   produtos: Produto[];
+  busca: string;
+  onMudarBusca: (valor: string) => void;
   categoriaAtiva: Categoria;
   onMudarCategoria: (categoria: Categoria) => void;
   onSelecionarProduto: (produto: Produto) => void;
@@ -22,11 +24,12 @@ interface CatalogoProps {
 
 export function Catalogo({
   produtos,
+  busca,
+  onMudarBusca,
   categoriaAtiva,
   onMudarCategoria,
   onSelecionarProduto,
 }: CatalogoProps) {
-  const [busca, setBusca] = useState('');
   const [tamanhoFiltro, setTamanhoFiltro] = useState<Tamanho | null>(null);
   const [corFiltro, setCorFiltro] = useState<string | null>(null);
   const [painelFiltrosAberto, setPainelFiltrosAberto] = useState(false);
@@ -64,7 +67,7 @@ export function Catalogo({
     (tamanhoFiltro ? 1 : 0) + (corFiltro ? 1 : 0) + (busca.trim() ? 1 : 0);
 
   const limparFiltros = () => {
-    setBusca('');
+    onMudarBusca('');
     setTamanhoFiltro(null);
     setCorFiltro(null);
     onMudarCategoria('Todas');
@@ -82,9 +85,9 @@ export function Catalogo({
           <div>
             <h2
               id="titulo-catalogo"
-              className="font-display text-[clamp(2rem,4vw,3rem)] font-medium leading-[1.05] text-ink"
+              className="font-display uppercase text-[clamp(2.2rem,7vw,3.4rem)] leading-[0.98] text-ink"
             >
-              Coleção
+              Coleção<span className="text-accent">.</span>
             </h2>
             <p className="mt-1.5 text-[13px] text-ink-muted tabular-nums">
               {produtosFiltrados.length}{' '}
@@ -108,14 +111,14 @@ export function Catalogo({
                 id="busca-catalogo"
                 type="search"
                 value={busca}
-                onChange={(e) => setBusca(e.target.value)}
+                onChange={(e) => onMudarBusca(e.target.value)}
                 placeholder="Buscar por nome..."
-                className="w-full min-h-[46px] pl-10 pr-10 bg-surface/60 border border-line text-[14px] text-ink placeholder:text-ink-subtle rounded-sm focus:outline-none focus:border-ink focus:bg-canvas transition-colors"
+                className="w-full min-h-[46px] pl-10 pr-10 bg-surface border border-line text-[14px] text-ink placeholder:text-ink-subtle rounded-full focus:outline-none focus:border-accent transition-colors"
               />
               {busca && (
                 <button
                   type="button"
-                  onClick={() => setBusca('')}
+                  onClick={() => onMudarBusca('')}
                   aria-label="Limpar busca"
                   className="absolute right-1 min-w-[40px] min-h-[40px] flex items-center justify-center text-ink-muted hover:text-ink cursor-pointer"
                 >
@@ -142,10 +145,10 @@ export function Catalogo({
                   role="tab"
                   aria-selected={ativo}
                   onClick={() => onMudarCategoria(cat)}
-                  className={`min-h-[44px] px-4 text-[13px] font-medium whitespace-nowrap shrink-0 rounded-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-1 ${
+                  className={`min-h-[44px] px-5 text-[13px] font-extrabold uppercase tracking-[0.04em] whitespace-nowrap shrink-0 rounded-full border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     ativo
-                      ? 'bg-ink text-canvas'
-                      : 'text-ink-muted hover:text-ink hover:bg-surface'
+                      ? 'bg-accent text-on-accent border-accent'
+                      : 'text-ink-muted border-line hover:text-ink hover:border-line-strong'
                   }`}
                 >
                   {cat}
@@ -161,7 +164,7 @@ export function Catalogo({
               onClick={() => setPainelFiltrosAberto((v) => !v)}
               aria-expanded={painelFiltrosAberto}
               aria-controls="painel-filtros"
-              className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-4 border text-[13px] font-medium rounded-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-4 border text-[13px] font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 painelFiltrosAberto || totalFiltrosAtivos > 0
                   ? 'border-ink text-ink bg-surface/60'
                   : 'border-line text-ink-muted hover:border-ink hover:text-ink'
@@ -189,7 +192,7 @@ export function Catalogo({
         {painelFiltrosAberto && (
           <div
             id="painel-filtros"
-            className="mt-4 p-4 sm:p-6 bg-surface/65 border border-line grid grid-cols-1 md:grid-cols-12 gap-6"
+            className="mt-4 p-4 sm:p-6 bg-surface border border-line rounded-2xl grid grid-cols-1 md:grid-cols-12 gap-6"
           >
             {/* Filtro por Tamanho */}
             <div className="md:col-span-4">
@@ -207,8 +210,8 @@ export function Catalogo({
                       aria-pressed={ativo}
                       className={`min-w-[52px] min-h-[44px] px-3 text-[13px] font-medium border rounded-sm transition-colors cursor-pointer ${
                         ativo
-                          ? 'bg-ink text-canvas border-ink'
-                          : 'bg-canvas text-ink border-line-strong hover:border-ink'
+                          ? 'bg-accent text-on-accent border-accent'
+                          : 'bg-surface text-ink border-line-strong hover:border-ink'
                       }`}
                     >
                       {tam}
@@ -232,10 +235,10 @@ export function Catalogo({
                       type="button"
                       onClick={() => setCorFiltro(ativo ? null : cor.nome)}
                       aria-pressed={ativo}
-                      className={`inline-flex items-center gap-2 min-h-[44px] px-3.5 text-[13px] border rounded-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      className={`inline-flex items-center gap-2 min-h-[44px] px-3.5 text-[13px] border rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                         ativo
-                          ? 'bg-ink text-canvas border-ink font-medium'
-                          : 'bg-canvas text-ink border-line hover:border-ink'
+                          ? 'bg-accent text-on-accent border-accent font-bold'
+                          : 'bg-surface text-ink border-line hover:border-ink'
                       }`}
                     >
                       <span
@@ -254,8 +257,8 @@ export function Catalogo({
 
         {/* Grade de Produtos */}
         {produtosFiltrados.length === 0 ? (
-          <div className="mt-12 py-16 px-6 border border-line bg-surface/40 text-center">
-            <h3 className="font-display text-2xl font-medium text-ink">
+          <div className="mt-12 py-16 px-6 border border-line bg-surface rounded-2xl text-center">
+            <h3 className="font-display uppercase text-2xl text-ink">
               Nenhuma peça corresponde aos filtros atuais
             </h3>
             <p className="mt-2 text-[14px] text-ink-muted max-w-[42ch] mx-auto">
@@ -264,13 +267,13 @@ export function Catalogo({
             <button
               type="button"
               onClick={limparFiltros}
-              className="mt-6 inline-flex items-center justify-center min-h-[46px] px-6 bg-ink text-canvas text-[14px] font-medium rounded-sm hover:bg-ink/88 transition-colors cursor-pointer"
+              className="mt-6 inline-flex items-center justify-center min-h-[48px] px-7 bg-accent text-on-accent text-[14px] font-extrabold uppercase rounded-full hover:opacity-90 transition-opacity cursor-pointer"
             >
               Ver todas as peças
             </button>
           </div>
         ) : (
-          <div className="mt-8 sm:mt-10 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-3.5 gap-y-8 sm:gap-x-6 sm:gap-y-12">
+          <div className="mt-8 sm:mt-10 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-3 gap-y-9 sm:gap-x-5 sm:gap-y-12">
             {produtosFiltrados.map((produto) => {
               const desconto = calcularDescontoPercentual(produto.preco, produto.precoOriginal);
 
@@ -282,7 +285,7 @@ export function Catalogo({
                     className="text-left flex flex-col flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-4 focus-visible:ring-offset-canvas rounded-xs"
                   >
                     {/* Container da imagem / bloco editorial uniforme 3:4 */}
-                    <div className="relative aspect-[3/4] w-full overflow-hidden bg-surface">
+                    <div className="relative aspect-square w-full overflow-hidden bg-surface rounded-xl">
                       <ProdutoMidia
                         imagem={produto.imagem}
                         alt={produto.altImagem ?? produto.nome}
@@ -294,11 +297,11 @@ export function Catalogo({
 
                       {/* Máximo 1 selo discreto (Promoção ou Novidade) */}
                       {desconto ? (
-                        <span className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 bg-accent text-white text-[11px] font-medium px-2.5 py-1 tracking-[0.02em] tabular-nums">
-                          Promoção -{desconto}%
+                        <span className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 bg-accent text-on-accent text-[11px] font-extrabold px-2.5 py-1 rounded-full tabular-nums">
+                          -{desconto}%
                         </span>
                       ) : produto.novidade ? (
-                        <span className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 bg-canvas/95 text-ink text-[11px] font-medium px-2.5 py-1 tracking-[0.02em]">
+                        <span className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 bg-ink text-canvas text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full">
                           Novidade
                         </span>
                       ) : null}
@@ -306,26 +309,24 @@ export function Catalogo({
 
                     {/* Informações da peça (sem pills, ordem idêntica) */}
                     <div className="pt-3 sm:pt-3.5 flex flex-col flex-1">
-                      <p className="text-[11px] sm:text-[12px] text-ink-subtle tracking-[0.03em] uppercase">
+                      <p className="text-[11px] font-bold text-accent tracking-[0.14em] uppercase">
                         {produto.categoria}
                       </p>
 
-                      <h3 className="mt-1 text-[14px] sm:text-[15px] font-medium leading-[1.35] text-ink group-hover:underline underline-offset-4 line-clamp-2">
+                      <h3 className="mt-1 text-[13px] sm:text-[15px] font-extrabold uppercase leading-[1.3] text-ink group-hover:underline underline-offset-4 line-clamp-2">
                         {produto.nome}
                       </h3>
 
                       <div className="mt-auto pt-2">
-                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
-                          <span className="text-[15px] font-semibold text-ink">
-                            {formatarPreco(produto.preco)}
-                          </span>
-                          {produto.precoOriginal && (
-                            <span className="text-[13px] text-ink-subtle line-through">
-                              {formatarPreco(produto.precoOriginal)}
-                            </span>
-                          )}
-                        </div>
-                        <p className="mt-0.5 text-[12px] text-ink-muted tabular-nums">
+                        {produto.precoOriginal && (
+                          <p className="text-[12px] text-ink-subtle line-through tabular-nums">
+                            {formatarPreco(produto.precoOriginal)}
+                          </p>
+                        )}
+                        <p className="text-[19px] sm:text-[22px] font-black leading-none text-ink tabular-nums">
+                          {formatarPreco(produto.preco)}
+                        </p>
+                        <p className="mt-1 text-[12px] text-ink-muted tabular-nums">
                           {formatarParcelamento(produto.preco)}
                         </p>
                       </div>
