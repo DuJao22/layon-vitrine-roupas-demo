@@ -20,8 +20,11 @@ import { ProdutoModal } from './components/ProdutoModal';
 import { SacolaDrawer } from './components/SacolaDrawer';
 import { Footer } from './components/Footer';
 import { LOJAS, lojaPorSlug } from './data/lojas';
+import { CartaoFidelidade } from './components/CartaoFidelidade';
 
-const SLUG = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] ?? '';
+const PARTES = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/');
+const SLUG = PARTES[0] ?? '';
+const ROTA_CARTAO = PARTES[1] === 'cartao';
 const LOJA = SLUG ? lojaPorSlug(SLUG) : undefined;
 if (LOJA?.tema) {
   const r = document.documentElement.style;
@@ -76,6 +79,7 @@ function PaginaGlobal() {
 
 export default function App() {
   if (!LOJA) return <PaginaGlobal />;
+  if (ROTA_CARTAO) return <CartaoFidelidade slug={LOJA.slug} nomeLoja={LOJA.nome} corPasse={LOJA.tema?.accent} />;
   const [categoriaAtiva, setCategoriaAtiva] = useState<Categoria>('Todas');
   const [busca, setBusca] = useState('');
   const [produtoSelecionado, setProdutoSelecionado] = useState<Produto | null>(null);
@@ -217,6 +221,15 @@ export default function App() {
           onVerPromocoes={() => irParaCatalogo('Promoções')}
         />
 
+        <a href={`/${LOJA.slug}/cartao`} className="block border-y border-line bg-surface/70 px-4 py-5 sm:px-6">
+          <span className="mx-auto flex max-w-[1440px] items-center justify-between gap-4">
+            <span>
+              <span className="font-display block text-xl uppercase">Cartão fidelidade</span>
+              <span className="text-[13px] text-ink-muted">Junte selos a cada compra e ganhe o prêmio na 8ª. Sem baixar aplicativo.</span>
+            </span>
+            <span className="shrink-0 rounded-full bg-accent px-5 py-2.5 text-[13px] font-bold uppercase text-on-accent">Entrar</span>
+          </span>
+        </a>
         <FaixaBeneficios />
         <BannersCategoria onIrParaCategoria={(cat) => irParaCatalogo(cat)} />
         <Catalogo
