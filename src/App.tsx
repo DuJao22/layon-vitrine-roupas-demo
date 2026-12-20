@@ -21,6 +21,11 @@ import { SacolaDrawer } from './components/SacolaDrawer';
 import { Footer } from './components/Footer';
 import { LOJAS, lojaPorSlug } from './data/lojas';
 import { CartaoFidelidade } from './components/CartaoFidelidade';
+// App instalado (tela inicial): abre direto no cartão da última loja visitada.
+if (window.location.pathname === '/' && window.matchMedia('(display-mode: standalone)').matches) {
+  const ultimo = localStorage.getItem('fidelidade-ultimo-cartao');
+  if (ultimo) window.location.replace(`/${ultimo}/cartao`);
+}
 
 const PARTES = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/');
 const SLUG = PARTES[0] ?? '';
@@ -211,6 +216,12 @@ export default function App() {
         onAbrirSacola={() => setSacolaAberta(true)}
         onIrParaCategoria={setCategoriaAtiva}
       />
+      <div className="border-b border-line bg-surface/60 px-4 py-2.5 text-center" role="note" aria-label="Aviso de demonstração">
+        <p className="mx-auto max-w-[1440px] text-[12px] leading-[1.5] text-ink-muted">
+          <span className="mr-2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.14em] text-on-accent">Demonstração</span>
+          Loja de exemplo montada pela Layon Dev para você ver como ficaria a sua — nome, cores e produtos serão trocados pelos da sua loja.
+        </p>
+      </div>
 
       <main className="flex-1">
         <HeroRail
