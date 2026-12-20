@@ -23,6 +23,12 @@ import { LOJAS, lojaPorSlug } from './data/lojas';
 
 const SLUG = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] ?? '';
 const LOJA = SLUG ? lojaPorSlug(SLUG) : undefined;
+if (LOJA?.tema) {
+  const r = document.documentElement.style;
+  r.setProperty('--color-accent', LOJA.tema.accent);
+  r.setProperty('--color-accent-soft', LOJA.tema.accentSoft);
+  r.setProperty('--color-canvas', LOJA.tema.canvas);
+}
 const STORAGE_KEY = `vitrine-sacola-${SLUG || 'global'}-v1`;
 
 function lerSacolaSalva(): ItemSacola[] {
