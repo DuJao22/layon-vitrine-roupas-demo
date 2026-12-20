@@ -429,8 +429,9 @@ export function montarMensagemWhatsApp(params: {
   tipoEntrega: 'retirada' | 'entrega';
   endereco: string;
   pagamento: string;
+  nomeLoja?: string;
 }): string {
-  const { itens, nomeCliente, tipoEntrega, endereco, pagamento } = params;
+  const { itens, nomeCliente, tipoEntrega, endereco, pagamento, nomeLoja } = params;
   const total = itens.reduce((acc, item) => acc + item.preco * item.quantidade, 0);
 
   const linhasItens = itens.map(
@@ -446,7 +447,7 @@ export function montarMensagemWhatsApp(params: {
       : 'Modalidade: Retirada na loja';
 
   return [
-    `Olá, ${WHATSAPP_CONFIG.nomeLoja}! Gostaria de finalizar este pedido (demonstração):`,
+    `Olá, ${nomeLoja ?? WHATSAPP_CONFIG.nomeLoja}! Gostaria de finalizar este pedido (demonstração):`,
     '',
     '*Itens do pedido:*',
     ...linhasItens,
