@@ -21,6 +21,7 @@ import { SacolaDrawer } from './components/SacolaDrawer';
 import { Footer } from './components/Footer';
 import { LOJAS, lojaPorSlug } from './data/lojas';
 import { CartaoFidelidade } from './components/CartaoFidelidade';
+import { IntroPortfolio } from './components/IntroPortfolio';
 // App instalado (tela inicial): abre direto no cartão da última loja visitada.
 if (window.location.pathname === '/' && window.matchMedia('(display-mode: standalone)').matches) {
   const ultimo = localStorage.getItem('fidelidade-ultimo-cartao');
@@ -58,28 +59,7 @@ function lerSacolaSalva(): ItemSacola[] {
 }
 
 function PaginaGlobal() {
-  return (
-    <div className="min-h-svh bg-canvas text-ink px-4 py-14 sm:px-6">
-      <div className="mx-auto max-w-[880px]">
-        <p className="text-[12px] font-semibold tracking-[0.22em] uppercase text-ink-muted">Layon Dev · Contagem/MG</p>
-        <h1 className="font-display text-4xl sm:text-5xl font-medium mt-3">Vitrines digitais das lojas</h1>
-        <p className="text-[15px] leading-[1.65] text-ink-muted mt-4 max-w-[620px]">
-          Cada loja tem seu próprio link com as peças dela: o cliente escolhe tamanho e cor,
-          monta a sacola e o pedido cai pronto no WhatsApp da loja.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-10">
-          {LOJAS.map((loja) => (
-            <a key={loja.slug} href={`/${loja.slug}`} className="block border border-line bg-surface/60 p-6 hover:border-ink transition-colors">
-              <p className="font-display text-2xl font-medium">{loja.nome}</p>
-              <p className="text-[13px] text-ink-muted mt-1">{loja.cidade}{loja.demonstrativa ? ' · demonstrativa' : ''}</p>
-              <p className="text-[14px] leading-[1.6] text-ink-muted mt-3">{loja.descricao}</p>
-              <p className="text-[13px] font-semibold underline underline-offset-4 mt-4">Abrir a vitrine →</p>
-            </a>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+  return <IntroPortfolio />;
 }
 
 export default function App() {
