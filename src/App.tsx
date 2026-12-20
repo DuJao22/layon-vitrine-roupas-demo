@@ -6,7 +6,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Home, LayoutGrid, MessageCircle, Ruler, Search, ShoppingBag, Store, RefreshCcw } from 'lucide-react';
 import {
-  PRODUTOS,
   type Categoria,
   type CorOpcao,
   type ItemSacola,
@@ -19,9 +18,18 @@ import { Catalogo } from './components/Catalogo';
 import { ProdutoModal } from './components/ProdutoModal';
 import { SacolaDrawer } from './components/SacolaDrawer';
 import { Footer } from './components/Footer';
-import { LOJAS, lojaPorSlug } from './data/lojas';
+import { lojaPorSlug, type Loja } from './data/lojas';
 import { CartaoFidelidade } from './components/CartaoFidelidade';
 import { IntroPortfolio } from './components/IntroPortfolio';
+import {
+  AtivarLoja,
+  ErroApi,
+  LojaIndisponivel,
+  PainelLojista,
+  TelaCarregandoLoja,
+  buscarLojaDinamica,
+} from './components/SelfService';
+import { mapearLojaDinamica } from './data/loja-dinamica';
 // App instalado (tela inicial): abre direto no cartão da última loja visitada.
 if (window.location.pathname === '/' && window.matchMedia('(display-mode: standalone)').matches) {
   const ultimo = localStorage.getItem('fidelidade-ultimo-cartao');
@@ -29,27 +37,17 @@ if (window.location.pathname === '/' && window.matchMedia('(display-mode: standa
 }
 
 const PARTES = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/');
-const SLUG = PARTES[0] ?? '';
+const SLUG = (PARTES[0] ?? '').toLowerCase();
 const ROTA_CARTAO = PARTES[1] === 'cartao';
-const LOJA = SLUG ? lojaPorSlug(SLUG) : undefined;
-if (LOJA?.tema) {
-  const r = document.documentElement.style;
-  const lum = (hex: string) => {
-    const h = hex.replace('#', '');
-    const [rr, gg, bb] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
-    return 0.2126 * rr + 0.7152 * gg + 0.0722 * bb;
-  };
-  // Acento da loja legível sobre o preto: se a cor da marca é escura demais,
-  // usa a cor clara de referência da loja como destaque.
-  const accent = lum(LOJA.tema.accent) < 0.16 ? LOJA.tema.canvas : LOJA.tema.accent;
-  r.setProperty('--color-accent', accent);
-  r.setProperty('--color-on-accent', lum(accent) > 0.55 ? '#0a0a0a' : '#ffffff');
-}
-const STORAGE_KEY = `vitrine-sacola-${SLUG || 'global'}-v1`;
+const LOJA_ESTATICA = SLUG ? lojaPorSlug(SLUG) : undefined;
 
-function lerSacolaSalva(): ItemSacola[] {
+function chaveSacola(slug: string): string {
+  return `vitrine-sacola-${slug || 'global'}-v1`;
+}
+
+function lerSacolaSalva(slug: string): ItemSacola[] {
   try {
-    const bruto = localStorage.getItem(STORAGE_KEY);
+    const bruto = localStorage.getItem(chaveSacola(slug));
     if (!bruto) return [];
     const parsed = JSON.parse(bruto);
     return Array.isArray(parsed) ? parsed : [];
@@ -58,30 +56,107 @@ function lerSacolaSalva(): ItemSacola[] {
   }
 }
 
-function PaginaGlobal() {
-  return <IntroPortfolio />;
+/** Aplica a cor da marca da loja (estática ou dinâmica) nas variáveis do tema. */
+function useTemaLoja(loja: Loja) {
+  useEffect(() => {
+    if (!loja.tema) return;
+    const r = document.documentElement.style;
+    const lum = (hex: string) => {
+      const h = hex.replace('#', '');
+      const [rr, gg, bb] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+      return 0.2126 * rr + 0.7152 * gg + 0.0722 * bb;
+    };
+    // Acento legível sobre o preto: cor de marca escura demais usa a cor clara da loja.
+    const accent = lum(loja.tema.accent) < 0.16 ? loja.tema.canvas : loja.tema.accent;
+    r.setProperty('--color-accent', accent);
+    r.setProperty('--color-on-accent', lum(accent) > 0.55 ? '#0a0a0a' : '#ffffff');
+    return () => {
+      r.removeProperty('--color-accent');
+      r.removeProperty('--color-on-accent');
+    };
+  }, [loja]);
+}
+
+function PaginaCartao({ loja }: { loja: Loja }) {
+  useTemaLoja(loja);
+  return (
+    <CartaoFidelidade
+      slug={loja.slug}
+      nomeLoja={loja.nome}
+      corPasse={loja.tema?.accent}
+      demonstrativa={loja.demonstrativa}
+      premio={loja.premio}
+      meta={loja.metaSelos}
+    />
+  );
+}
+
+/**
+ * Slug fora do registro estático: tenta a loja dinâmica (self-service).
+ * 404/nicho de outro app = "loja indisponível" (não cai na intro em silêncio,
+ * para link de loja desativada não parecer a página de vendas).
+ */
+function LojaDinamicaPagina({ slug, cartao }: { slug: string; cartao: boolean }) {
+  const [loja, setLoja] = useState<Loja | null>(null);
+  const [falha, setFalha] = useState<'indisponivel' | 'rede' | null>(null);
+
+  useEffect(() => {
+    let vivo = true;
+    buscarLojaDinamica(slug)
+      .then((api) => {
+        if (!vivo) return;
+        if (api.nicho !== 'roupa') {
+          setFalha('indisponivel');
+          return;
+        }
+        setLoja(mapearLojaDinamica(api));
+      })
+      .catch((err) => {
+        if (!vivo) return;
+        setFalha(err instanceof ErroApi && err.status === 404 ? 'indisponivel' : 'rede');
+      });
+    return () => {
+      vivo = false;
+    };
+  }, [slug]);
+
+  if (falha) return <LojaIndisponivel slug={slug} erroRede={falha === 'rede'} />;
+  if (!loja) return <TelaCarregandoLoja />;
+  return cartao ? <PaginaCartao loja={loja} /> : <PaginaLoja loja={loja} />;
 }
 
 export default function App() {
-  if (!LOJA) return <PaginaGlobal />;
-  if (ROTA_CARTAO) return <CartaoFidelidade slug={LOJA.slug} nomeLoja={LOJA.nome} corPasse={LOJA.tema?.accent} />;
+  if (!SLUG) return <IntroPortfolio />;
+  if (SLUG === 'ativar') {
+    const token = PARTES[1] ?? '';
+    return token ? <AtivarLoja token={token} /> : <LojaIndisponivel slug="ativar" />;
+  }
+  if (SLUG === 'painel') return <PainelLojista />;
+  if (LOJA_ESTATICA) {
+    return ROTA_CARTAO ? <PaginaCartao loja={LOJA_ESTATICA} /> : <PaginaLoja loja={LOJA_ESTATICA} />;
+  }
+  return <LojaDinamicaPagina slug={SLUG} cartao={ROTA_CARTAO} />;
+}
+
+function PaginaLoja({ loja }: { loja: Loja }) {
+  useTemaLoja(loja);
   const [categoriaAtiva, setCategoriaAtiva] = useState<Categoria>('Todas');
   const [busca, setBusca] = useState('');
   const [produtoSelecionado, setProdutoSelecionado] = useState<Produto | null>(null);
   const [sacolaAberta, setSacolaAberta] = useState(false);
-  const [itensSacola, setItensSacola] = useState<ItemSacola[]>(() => lerSacolaSalva());
+  const [itensSacola, setItensSacola] = useState<ItemSacola[]>(() => lerSacolaSalva(loja.slug));
   const [avisoAdicionado, setAvisoAdicionado] = useState<string | null>(null);
 
-  useEffect(() => { document.title = `${LOJA.nome} — vitrine digital`; }, []);
+  useEffect(() => { document.title = `${loja.nome} — vitrine digital`; }, [loja.nome]);
 
   // Persiste a sacola localmente no navegador
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(itensSacola));
+      localStorage.setItem(chaveSacola(loja.slug), JSON.stringify(itensSacola));
     } catch {
       // Ignora erro caso armazenamento local esteja indisponível
     }
-  }, [itensSacola]);
+  }, [itensSacola, loja.slug]);
 
   // Remove aviso discreto após alguns segundos
   useEffect(() => {
@@ -112,8 +187,8 @@ export default function App() {
   }, []);
 
   const produtosDestaque = useMemo(
-    () => LOJA.produtos.filter((p) => p.destaqueHero),
-    []
+    () => loja.produtos.filter((p) => p.destaqueHero),
+    [loja.produtos]
   );
 
   const totalItensSacola = useMemo(
@@ -187,36 +262,39 @@ export default function App() {
 
   return (
     <div className="min-h-svh flex flex-col bg-canvas text-ink overflow-x-clip pb-[76px] md:pb-0">
-      <BarraAnuncio />
+      <BarraAnuncio demonstrativa={loja.demonstrativa} />
       <Header
-        nomeLoja={LOJA.nome}
+        nomeLoja={loja.nome}
         totalItensSacola={totalItensSacola}
         busca={busca}
         onMudarBusca={setBusca}
         onAbrirSacola={() => setSacolaAberta(true)}
         onIrParaCategoria={setCategoriaAtiva}
       />
+      {loja.demonstrativa && (
       <div className="border-b border-line bg-surface/60 px-4 py-2.5 text-center" role="note" aria-label="Aviso de demonstração">
         <p className="mx-auto max-w-[1440px] text-[12px] leading-[1.5] text-ink-muted">
           <span className="mr-2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.14em] text-on-accent">Demonstração</span>
           Loja de exemplo montada pela Layon Dev para você ver como ficaria a sua — nome, cores e produtos serão trocados pelos da sua loja.
         </p>
       </div>
+      )}
 
       <main className="flex-1">
         <HeroRail
-          nomeLoja={LOJA.nome}
+          nomeLoja={loja.nome}
           produtosDestaque={produtosDestaque}
           onSelecionarProduto={setProdutoSelecionado}
           onVerColecao={() => irParaCatalogo('Todas')}
           onVerPromocoes={() => irParaCatalogo('Promoções')}
+          demonstrativa={loja.demonstrativa}
         />
 
-        <a href={`/${LOJA.slug}/cartao`} className="block border-y border-line bg-surface/70 px-4 py-5 sm:px-6">
+        <a href={`/${loja.slug}/cartao`} className="block border-y border-line bg-surface/70 px-4 py-5 sm:px-6">
           <span className="mx-auto flex max-w-[1440px] items-center justify-between gap-4">
             <span>
               <span className="font-display block text-xl uppercase">Cartão fidelidade</span>
-              <span className="text-[13px] text-ink-muted">Junte selos a cada compra e ganhe o prêmio na 8ª. Sem baixar aplicativo.</span>
+              <span className="text-[13px] text-ink-muted">{loja.demonstrativa ? 'Junte selos a cada compra e ganhe o prêmio na 8ª. Sem baixar aplicativo.' : `Junte ${loja.metaSelos ?? 8} selos e ganhe: ${loja.premio ?? 'o prêmio da loja'}. Sem baixar aplicativo.`}</span>
             </span>
             <span className="shrink-0 rounded-full bg-accent px-5 py-2.5 text-[13px] font-bold uppercase text-on-accent">Entrar</span>
           </span>
@@ -224,7 +302,7 @@ export default function App() {
         <FaixaBeneficios />
         <BannersCategoria onIrParaCategoria={(cat) => irParaCatalogo(cat)} />
         <Catalogo
-          produtos={LOJA.produtos}
+          produtos={loja.produtos}
           busca={busca}
           onMudarBusca={setBusca}
           categoriaAtiva={categoriaAtiva}
@@ -234,7 +312,7 @@ export default function App() {
 
         {/* Bloco editorial curto explicando a demonstração */}
         <section
-          aria-label="Como funciona esta vitrine demonstrativa"
+          aria-label="Como funciona esta vitrine"
           className="border-t border-line bg-canvas py-12 sm:py-16 reveal-on-scroll"
         >
           <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
@@ -271,17 +349,19 @@ export default function App() {
         </section>
       </main>
 
-      <Footer nomeLoja={LOJA.nome} instagram={LOJA.instagram} demonstrativa={LOJA.demonstrativa} onIrParaCategoria={setCategoriaAtiva} />
+      <Footer nomeLoja={loja.nome} instagram={loja.instagram} demonstrativa={loja.demonstrativa} onIrParaCategoria={setCategoriaAtiva} />
 
       <ProdutoModal
+        demonstrativa={loja.demonstrativa}
         produto={produtoSelecionado}
         onFechar={() => setProdutoSelecionado(null)}
         onAdicionar={handleAdicionarSacola}
       />
 
       <SacolaDrawer
-        nomeLoja={LOJA.nome}
-        whatsappNumero={LOJA.whatsapp}
+        demonstrativa={loja.demonstrativa}
+        nomeLoja={loja.nome}
+        whatsappNumero={loja.whatsapp}
         aberta={sacolaAberta}
         itens={itensSacola}
         onFechar={() => setSacolaAberta(false)}
@@ -328,7 +408,7 @@ export default function App() {
 }
 
 
-function BarraAnuncio() {
+function BarraAnuncio({ demonstrativa = true }: { demonstrativa?: boolean }) {
   const itens = Array.from({ length: 8 });
   const conteudo = (
     <>
@@ -336,13 +416,13 @@ function BarraAnuncio() {
         <span key={i} className="flex items-center gap-6 pr-6 text-[12px] font-extrabold uppercase tracking-[0.18em] whitespace-nowrap">
           Catálogo digital <span aria-hidden="true" className="text-accent">•</span>
           Peça pelo WhatsApp <span aria-hidden="true" className="text-accent">•</span>
-          Demonstração
+          {demonstrativa ? 'Demonstração' : 'Cartão fidelidade'}
         </span>
       ))}
     </>
   );
   return (
-    <div className="bg-black border-b border-accent/60 text-ink overflow-hidden py-2" aria-label="Catálogo digital, peça pelo WhatsApp, demonstração">
+    <div className="bg-black border-b border-accent/60 text-ink overflow-hidden py-2" aria-label="Catálogo digital, peça pelo WhatsApp">
       <div className="anuncio-track" aria-hidden="true">
         <div className="flex">{conteudo}</div>
         <div className="flex">{conteudo}</div>
