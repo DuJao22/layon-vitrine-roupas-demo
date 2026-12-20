@@ -11,7 +11,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  WHATSAPP_CONFIG,
   formatarPreco,
   montarMensagemWhatsApp,
   type ItemSacola,
@@ -19,6 +18,8 @@ import {
 import { ProdutoMidia } from './ProdutoMidia';
 
 interface SacolaDrawerProps {
+  nomeLoja: string;
+  whatsappNumero: string;
   aberta: boolean;
   itens: ItemSacola[];
   onFechar: () => void;
@@ -34,6 +35,8 @@ const FORMAS_PAGAMENTO = [
 ] as const;
 
 export function SacolaDrawer({
+  nomeLoja,
+  whatsappNumero,
   aberta,
   itens,
   onFechar,
@@ -88,11 +91,12 @@ export function SacolaDrawer({
         tipoEntrega,
         endereco,
         pagamento,
+        nomeLoja,
       }),
-    [itens, nomeCliente, tipoEntrega, endereco, pagamento]
+    [itens, nomeCliente, tipoEntrega, endereco, pagamento, nomeLoja]
   );
 
-  const linkWhatsApp = `https://wa.me/${WHATSAPP_CONFIG.numero}?text=${encodeURIComponent(mensagemWhatsApp)}`;
+  const linkWhatsApp = `https://wa.me/${whatsappNumero}?text=${encodeURIComponent(mensagemWhatsApp)}`;
 
   const formularioValido =
     nomeCliente.trim().length >= 2 &&

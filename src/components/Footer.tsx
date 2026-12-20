@@ -1,10 +1,12 @@
 import type { Categoria } from '../data/produtos';
 
 interface FooterProps {
+  nomeLoja: string;
+  demonstrativa?: boolean;
   onIrParaCategoria: (categoria: Categoria) => void;
 }
 
-export function Footer({ onIrParaCategoria }: FooterProps) {
+export function Footer({ nomeLoja, demonstrativa, onIrParaCategoria }: FooterProps) {
   const navegar = (categoria: Categoria) => {
     onIrParaCategoria(categoria);
     document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -16,7 +18,7 @@ export function Footer({ onIrParaCategoria }: FooterProps) {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
           <div className="md:col-span-6">
             <p className="font-display text-3xl font-medium tracking-[0.03em] text-ink">
-              ATELIÊ DEMO
+              {nomeLoja}
             </p>
             <p className="mt-3 text-[14px] leading-[1.6] text-ink-muted max-w-[52ch]">
               Loja demonstrativa criada para apresentar experiência de vitrine e catálogo digital
@@ -62,7 +64,7 @@ export function Footer({ onIrParaCategoria }: FooterProps) {
 
         <div className="mt-10 pt-6 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[13px] text-ink-muted">
           <p className="font-medium text-ink">demonstração Layon Dev</p>
-          <p>ATELIÊ DEMO — loja demonstrativa · produtos e preços de exemplo</p>
+          <p>{nomeLoja}{demonstrativa ? ' — loja demonstrativa · produtos e preços de exemplo' : ''} · vitrine Layon Dev</p>
         </div>
       </div>
     </footer>

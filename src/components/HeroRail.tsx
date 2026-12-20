@@ -7,6 +7,7 @@ import {
 import { ProdutoMidia } from './ProdutoMidia';
 
 interface HeroRailProps {
+  nomeLoja: string;
   produtosDestaque: Produto[];
   onSelecionarProduto: (produto: Produto) => void;
   onVerColecao: () => void;
@@ -14,6 +15,7 @@ interface HeroRailProps {
 }
 
 export function HeroRail({
+  nomeLoja,
   produtosDestaque,
   onSelecionarProduto,
   onVerColecao,
@@ -36,7 +38,7 @@ export function HeroRail({
               Vitrine Digital · Loja Demonstrativa
             </p>
             <h1 className="font-display text-[clamp(2.85rem,7.2vw,5.6rem)] font-medium leading-[0.94] tracking-[-0.02em] text-ink">
-              ATELIÊ DEMO
+              {nomeLoja}
             </h1>
           </div>
 

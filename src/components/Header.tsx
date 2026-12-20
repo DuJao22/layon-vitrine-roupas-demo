@@ -2,12 +2,14 @@ import { ShoppingBag } from 'lucide-react';
 import type { Categoria } from '../data/produtos';
 
 interface HeaderProps {
+  nomeLoja: string;
   totalItensSacola: number;
   onAbrirSacola: () => void;
   onIrParaCategoria: (categoria: Categoria) => void;
 }
 
 export function Header({
+  nomeLoja,
   totalItensSacola,
   onAbrirSacola,
   onIrParaCategoria,
@@ -26,7 +28,7 @@ export function Header({
           href="#topo"
           className="font-display text-xl sm:text-2xl font-semibold tracking-[0.04em] text-ink whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas rounded-sm"
         >
-          ATELIÊ DEMO
+          {nomeLoja}
         </a>
 
         {/* Zona 2: Links de navegação (desktop) */}
