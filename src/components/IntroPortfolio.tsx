@@ -7,10 +7,10 @@ import { LOJAS } from '../data/lojas';
    + códigos já baixados #43000/#46635. Implementação própria. */
 
 const BENEFICIOS = [
-  { icon: Store, titulo: 'Vitrine com a sua cara', texto: 'Nome, cores e peças da sua loja num link só seu. O cliente abre, escolhe tamanho e cor e monta a sacola.', grande: true },
-  { icon: MessageCircle, titulo: 'Pedido no seu WhatsApp', texto: 'A sacola vira mensagem pronta no seu número. Sem aplicativo para baixar.', grande: false },
-  { icon: Stamp, titulo: 'Cartão fidelidade digital', texto: 'Selos a cada compra e prêmio na última — e o cartão avisa o cliente quando ele está a poucos metros da loja.', grande: false },
-  { icon: MapPin, titulo: 'Feito em Contagem/MG', texto: 'Pensado para o comércio de bairro: Eldorado, Centro, Cinco e região.', grande: false },
+  { icon: Store, titulo: 'Sua loja aberta 24h no celular', texto: 'Nome, cores e peças da sua loja num link só seu. A cliente vê preço, tamanho e cor a qualquer hora — mesmo com a loja fechada — e monta a sacola sem te chamar no Direct.', grande: true },
+  { icon: MessageCircle, titulo: 'Pedido organizado, sem bagunça', texto: 'A sacola vira mensagem pronta no seu WhatsApp, com peça, tamanho, cor e total escritos. Acaba o vai e volta de pergunta que faz a cliente desistir.', grande: false },
+  { icon: Stamp, titulo: 'Cliente voltando, sem papelzinho', texto: 'Cartão fidelidade digital: selos a cada compra, prêmio na última — e o cartão avisa a cliente quando ela está a poucos metros da sua loja.', grande: false },
+  { icon: MapPin, titulo: 'Imagem de loja profissional', texto: 'Quem abre sua vitrine enxerga uma loja organizada e confiável, feita aqui em Contagem/MG para o comércio de bairro.', grande: false },
 ];
 
 
@@ -56,13 +56,15 @@ export function IntroPortfolio() {
             <Sparkles size={13} className="text-[#ff7a1a]" /> Layon Dev · Contagem/MG
           </p>
           <h1 className="font-display uppercase leading-[0.92] mt-6 text-[17vw] sm:text-[104px]">
-            <span className="block animate-editorial-rise">Sua loja</span>
-            <span className="block texto-contorno animate-editorial-rise animate-editorial-delay-1">vendendo</span>
-            <span className="block intro-gradiente animate-editorial-rise animate-editorial-delay-2">no celular</span>
+            <span className="block animate-editorial-rise">Ela passou</span>
+            <span className="block texto-contorno animate-editorial-rise animate-editorial-delay-1">na frente</span>
+            <span className="block intro-gradiente animate-editorial-rise animate-editorial-delay-2">e nem lembrou</span>
           </h1>
           <p className="mt-6 max-w-[560px] text-[16px] leading-[1.65] text-[#b9b9b4]">
-            Vitrine online personalizada + cartão fidelidade que chama o cliente de volta
-            quando ele passa perto da loja. Veja as demonstrações abaixo e imagine a sua.
+            Sua cliente passa na frente da loja, compra uma vez e some. No celular dela,
+            quem aparece é o concorrente — a um toque de distância. A Layon Dev monta a
+            vitrine da sua loja com nome e cores dela, pedido pronto no seu WhatsApp e
+            cartão fidelidade que chama a cliente de volta quando ela está perto.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a href="#demonstracoes" className="intro-cta inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-extrabold uppercase tracking-wide text-black">
@@ -70,7 +72,7 @@ export function IntroPortfolio() {
             </a>
             <p className="inline-flex items-center gap-2 text-[14px] font-bold">
               <BadgePercent size={18} className="text-[#ff7a1a]" />
-              Mega promoção de lançamento: <span className="intro-preco">R$ 100</span>
+              Primeiros 30: <span className="intro-preco whitespace-nowrap">R$ 100</span> <span className="whitespace-nowrap">único, sem mensalidade</span>
             </p>
           </div>
           <p className="mt-4 text-[12px] text-[#8d8d88]">Páginas abaixo são demonstrações: nome, cores e produtos de exemplo, trocados pelos da sua loja.</p>
@@ -82,7 +84,7 @@ export function IntroPortfolio() {
         <div className="anuncio-track font-display uppercase text-[15px] tracking-[0.14em] text-[#d8d8d3]">
           {[0, 1].map((n) => (
             <span key={n} className="flex shrink-0">
-              {['Vitrine personalizada', 'Pedido no WhatsApp', 'Cartão fidelidade', 'Aviso de proximidade', 'Mega promoção R$ 100'].map((t) => (
+              {['Loja aberta 24h no celular', 'Pedido organizado no WhatsApp', 'Cliente voltando', 'Aviso de proximidade', 'Primeiros 30 sem mensalidade'].map((t) => (
                 <span key={t} className="mx-5 flex items-center gap-5">{t}<span className="text-[#ff7a1a]">✦</span></span>
               ))}
             </span>
@@ -92,12 +94,13 @@ export function IntroPortfolio() {
 
 
       {/* FULL BANNER de campanha */}
-      <a href="#demonstracoes" className="fullbanner group relative block overflow-hidden" aria-label="Mega promoção de lançamento: Vitrine + Cartão Fidelidade por R$ 100 — ver demonstrações">
+      <a href="#demonstracoes" className="fullbanner group relative block overflow-hidden" aria-label="Primeiros 30 clientes: Vitrine + Cartão Fidelidade por R$ 100 único, sem mensalidade — ver demonstrações">
         <div className="fullbanner-bg" aria-hidden />
         <div className="relative px-5 sm:px-8 pt-9 pb-7 text-center">
-          <span className="fullbanner-selo">Oferta de lançamento</span>
-          <p className="font-display uppercase leading-[0.92] mt-4 text-[13.5vw] sm:text-[84px]">Mega promoção<br /><span className="fullbanner-contorno">de lançamento</span></p>
-          <p className="mt-4 text-[16px] sm:text-[19px] font-bold">Vitrine + Cartão Fidelidade por <span className="fullbanner-preco">R$ 100</span></p>
+          <span className="fullbanner-selo">Só para os primeiros 30</span>
+          <p className="font-display uppercase leading-[0.92] mt-4 text-[13.5vw] sm:text-[84px]">Sem mensalidade<br /><span className="fullbanner-contorno">para os primeiros 30</span></p>
+          <p className="mt-4 text-[16px] sm:text-[19px] font-bold">Vitrine + Cartão Fidelidade por <span className="fullbanner-preco">R$ 100</span> — pagamento único</p>
+          <p className="mt-2 text-[14px] font-semibold opacity-95">Depois dos 30 primeiros, entra mensalidade. Quem entra agora, não paga.</p>
           <p className="mt-2 text-[13px] font-extrabold uppercase tracking-[0.18em] opacity-90">Toque para ver as demonstrações <ArrowRight size={15} className="inline transition-transform group-hover:translate-x-1" /></p>
         </div>
         <div className="fullbanner-fileiras" aria-hidden>
@@ -105,14 +108,18 @@ export function IntroPortfolio() {
             {[0,1].map((n)=>(<span key={n} className="flex shrink-0">{LOJAS.map((l)=>l.nome).map((t)=>(<span key={t} className="fullbanner-chip">{t}</span>))}</span>))}
           </div>
           <div className="fullbanner-track fullbanner-track-rev">
-            {[0,1].map((n)=>(<span key={n} className="flex shrink-0">{['Cartão fidelidade','Pedido no WhatsApp','Aviso de proximidade','Nome e cores da sua loja','Mega promoção R$ 100'].map((t)=>(<span key={t} className="fullbanner-chip fullbanner-chip-alt">{t}</span>))}</span>))}
+            {[0,1].map((n)=>(<span key={n} className="flex shrink-0">{['Cliente voltando','Pedido organizado','Loja aberta 24h','Nome e cores da sua loja','Primeiros 30 sem mensalidade'].map((t)=>(<span key={t} className="fullbanner-chip fullbanner-chip-alt">{t}</span>))}</span>))}
           </div>
         </div>
       </a>
 
       {/* BENTO de benefícios */}
       <section className="px-5 sm:px-8 py-12">
-        <div className="mx-auto max-w-[980px] grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="mx-auto max-w-[980px]">
+          <p className="text-[12px] font-bold tracking-[0.22em] uppercase text-[#8d8d88]">O que muda para a sua loja</p>
+          <h2 className="font-display uppercase text-[34px] sm:text-[46px] leading-none mt-3">Hoje ela some.<br />Com o sistema, ela volta.</h2>
+        </div>
+        <div className="mx-auto max-w-[980px] grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
           {BENEFICIOS.map(({ icon: Icon, titulo, texto, grande }, i) => (
             <article key={titulo} onMouseMove={tilt} onMouseLeave={untilt} style={{ transitionDelay: `${i * 70}ms` }} className={`reveal intro-card card-anim rounded-3xl border border-white/10 bg-white/[0.04] p-6 ${grande ? 'sm:col-span-2' : ''}`}>
               <Icon size={26} className="text-[#ff7a1a]" />
@@ -122,8 +129,8 @@ export function IntroPortfolio() {
           ))}
           <article onMouseMove={tilt} onMouseLeave={untilt} className="reveal intro-card card-anim intro-card-preco rounded-3xl p-6 text-black">
             <ShoppingBag size={26} />
-            <h2 className="font-display uppercase text-[22px] mt-4 leading-tight">Tudo isso por R$ 100</h2>
-            <p className="text-[14px] leading-[1.65] mt-2 font-medium">Vitrine + cartão fidelidade na mega promoção de lançamento.</p>
+            <h2 className="font-display uppercase text-[22px] mt-4 leading-tight">Sistema completo, montado para você</h2>
+            <p className="text-[14px] leading-[1.65] mt-2 font-medium">Vitrine + cartão fidelidade prontos com a cara da sua loja, sem você precisar entender de tecnologia. Para os primeiros 30: <strong>R$ 100 uma única vez, sem mensalidade</strong>. Depois dos 30, entra mensalidade.</p>
           </article>
         </div>
       </section>
@@ -132,7 +139,7 @@ export function IntroPortfolio() {
       <section id="demonstracoes" className="px-5 sm:px-8 pb-14">
         <div className="mx-auto max-w-[980px]">
           <p className="text-[12px] font-bold tracking-[0.22em] uppercase text-[#8d8d88]">Portfólio · demonstrações ao vivo</p>
-          <h2 className="font-display uppercase text-[38px] sm:text-[52px] leading-none mt-3">Toque e veja<br />como ficaria a sua</h2>
+          <h2 className="font-display uppercase text-[38px] sm:text-[52px] leading-none mt-3">Veja como ficaria<br />a sua loja</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
             {LOJAS.map((loja, i) => (
               <a key={loja.slug} href={`/${loja.slug}`} onMouseMove={tilt} onMouseLeave={untilt} className="reveal intro-loja card-anim group relative block overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] p-6"
@@ -153,8 +160,8 @@ export function IntroPortfolio() {
       {/* CTA final */}
       <section className="px-5 sm:px-8 pb-16">
         <div className="intro-cta-final relative mx-auto max-w-[980px] overflow-hidden rounded-[32px] px-6 py-12 text-center">
-          <h2 className="font-display uppercase text-[40px] sm:text-[60px] leading-[0.95]">Quer a sua<br />montada assim?</h2>
-          <p className="mt-4 text-[15px] text-white/85">Comente <strong>LOJA</strong> no Instagram ou chame no Direct do <strong>@layon.dev</strong>.</p>
+          <h2 className="font-display uppercase text-[40px] sm:text-[60px] leading-[0.95]">Garanta a sua<br />entre os 30</h2>
+          <p className="mt-4 text-[15px] text-white/85">Os primeiros 30 pagam só <strong>R$ 100 uma única vez, sem mensalidade</strong>. Depois, entra mensalidade. Comente <strong>LOJA</strong> no Instagram ou chame no Direct do <strong>@layon.dev</strong>.</p>
           <a href="https://www.instagram.com/layon.dev" target="_blank" rel="noreferrer"
              className="mt-7 inline-flex items-center gap-2 rounded-full bg-black px-7 py-3.5 text-[14px] font-extrabold uppercase tracking-wide text-white">
             <MessageCircle size={17} /> Chamar no Direct
