@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check, Home, LayoutGrid, MessageCircle, Ruler, Search, ShoppingBag, Store, RefreshCcw } from 'lucide-react';
 import {
   PRODUTOS,
   type Categoria,
@@ -25,9 +25,16 @@ const SLUG = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] ??
 const LOJA = SLUG ? lojaPorSlug(SLUG) : undefined;
 if (LOJA?.tema) {
   const r = document.documentElement.style;
-  r.setProperty('--color-accent', LOJA.tema.accent);
-  r.setProperty('--color-accent-soft', LOJA.tema.accentSoft);
-  r.setProperty('--color-canvas', LOJA.tema.canvas);
+  const lum = (hex: string) => {
+    const h = hex.replace('#', '');
+    const [rr, gg, bb] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+    return 0.2126 * rr + 0.7152 * gg + 0.0722 * bb;
+  };
+  // Acento da loja legível sobre o preto: se a cor da marca é escura demais,
+  // usa a cor clara de referência da loja como destaque.
+  const accent = lum(LOJA.tema.accent) < 0.16 ? LOJA.tema.canvas : LOJA.tema.accent;
+  r.setProperty('--color-accent', accent);
+  r.setProperty('--color-on-accent', lum(accent) > 0.55 ? '#0a0a0a' : '#ffffff');
 }
 const STORAGE_KEY = `vitrine-sacola-${SLUG || 'global'}-v1`;
 
@@ -70,6 +77,7 @@ function PaginaGlobal() {
 export default function App() {
   if (!LOJA) return <PaginaGlobal />;
   const [categoriaAtiva, setCategoriaAtiva] = useState<Categoria>('Todas');
+  const [busca, setBusca] = useState('');
   const [produtoSelecionado, setProdutoSelecionado] = useState<Produto | null>(null);
   const [sacolaAberta, setSacolaAberta] = useState(false);
   const [itensSacola, setItensSacola] = useState<ItemSacola[]>(() => lerSacolaSalva());
@@ -189,10 +197,13 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-svh flex flex-col bg-canvas text-ink overflow-x-clip">
+    <div className="min-h-svh flex flex-col bg-canvas text-ink overflow-x-clip pb-[76px] md:pb-0">
+      <BarraAnuncio />
       <Header
         nomeLoja={LOJA.nome}
         totalItensSacola={totalItensSacola}
+        busca={busca}
+        onMudarBusca={setBusca}
         onAbrirSacola={() => setSacolaAberta(true)}
         onIrParaCategoria={setCategoriaAtiva}
       />
@@ -206,8 +217,12 @@ export default function App() {
           onVerPromocoes={() => irParaCatalogo('Promoções')}
         />
 
+        <FaixaBeneficios />
+        <BannersCategoria onIrParaCategoria={(cat) => irParaCatalogo(cat)} />
         <Catalogo
           produtos={LOJA.produtos}
+          busca={busca}
+          onMudarBusca={setBusca}
           categoriaAtiva={categoriaAtiva}
           onMudarCategoria={setCategoriaAtiva}
           onSelecionarProduto={setProdutoSelecionado}
@@ -221,7 +236,7 @@ export default function App() {
           <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
               <div className="space-y-2">
-                <p className="font-display text-2xl font-medium text-ink">
+                <p className="font-display uppercase text-2xl text-ink">
                   01. Escolha no catálogo
                 </p>
                 <p className="text-[14px] leading-[1.6] text-ink-muted">
@@ -230,7 +245,7 @@ export default function App() {
                 </p>
               </div>
               <div className="space-y-2">
-                <p className="font-display text-2xl font-medium text-ink">
+                <p className="font-display uppercase text-2xl text-ink">
                   02. Defina tamanho e cor
                 </p>
                 <p className="text-[14px] leading-[1.6] text-ink-muted">
@@ -239,7 +254,7 @@ export default function App() {
                 </p>
               </div>
               <div className="space-y-2">
-                <p className="font-display text-2xl font-medium text-ink">
+                <p className="font-display uppercase text-2xl text-ink">
                   03. Envie pelo WhatsApp
                 </p>
                 <p className="text-[14px] leading-[1.6] text-ink-muted">
@@ -252,7 +267,7 @@ export default function App() {
         </section>
       </main>
 
-      <Footer nomeLoja={LOJA.nome} demonstrativa={LOJA.demonstrativa} onIrParaCategoria={setCategoriaAtiva} />
+      <Footer nomeLoja={LOJA.nome} instagram={LOJA.instagram} demonstrativa={LOJA.demonstrativa} onIrParaCategoria={setCategoriaAtiva} />
 
       <ProdutoModal
         produto={produtoSelecionado}
@@ -271,12 +286,22 @@ export default function App() {
         onIrParaCatalogo={() => irParaCatalogo('Todas')}
       />
 
+      <NavInferior
+        totalItensSacola={totalItensSacola}
+        onAbrirSacola={() => setSacolaAberta(true)}
+        onBuscar={() => {
+          document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
+          window.setTimeout(() => document.getElementById('busca-header')?.focus({ preventScroll: true }), 450);
+        }}
+        onCategorias={() => document.getElementById('categorias')?.scrollIntoView({ behavior: 'smooth' })}
+      />
+
       {/* Feedback discreto ao adicionar item */}
       {avisoAdicionado && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-sm z-40 bg-ink text-canvas px-4 py-3.5 shadow-xl flex items-center justify-between gap-3"
+          className="fixed bottom-[88px] left-4 right-4 sm:left-auto sm:right-6 md:bottom-6 sm:max-w-sm z-40 bg-ink text-canvas px-4 py-3.5 shadow-xl flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <Check className="w-4 h-4 shrink-0 text-canvas" strokeWidth={2} aria-hidden="true" />
@@ -295,5 +320,109 @@ export default function App() {
         </div>
       )}
     </div>
+  );
+}
+
+
+function BarraAnuncio() {
+  const itens = Array.from({ length: 8 });
+  const conteudo = (
+    <>
+      {itens.map((_, i) => (
+        <span key={i} className="flex items-center gap-6 pr-6 text-[12px] font-extrabold uppercase tracking-[0.18em] whitespace-nowrap">
+          Catálogo digital <span aria-hidden="true" className="text-accent">•</span>
+          Peça pelo WhatsApp <span aria-hidden="true" className="text-accent">•</span>
+          Demonstração
+        </span>
+      ))}
+    </>
+  );
+  return (
+    <div className="bg-black border-b border-accent/60 text-ink overflow-hidden py-2" aria-label="Catálogo digital, peça pelo WhatsApp, demonstração">
+      <div className="anuncio-track" aria-hidden="true">
+        <div className="flex">{conteudo}</div>
+        <div className="flex">{conteudo}</div>
+      </div>
+    </div>
+  );
+}
+
+function FaixaBeneficios() {
+  const itens = [
+    { icone: MessageCircle, titulo: 'Pedido pelo WhatsApp', texto: 'Sacola pronta na conversa da loja' },
+    { icone: Ruler, titulo: 'Tamanhos e cores', texto: 'Escolha antes de fechar o pedido' },
+    { icone: RefreshCcw, titulo: 'Troca combinada', texto: 'Condições direto com a loja' },
+    { icone: Store, titulo: 'Atendimento da loja', texto: 'Você fala com a própria loja' },
+  ];
+  return (
+    <section aria-label="Como funciona" className="border-b border-line bg-surface/50">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-6 grid grid-cols-2 lg:grid-cols-4 gap-5">
+        {itens.map(({ icone: Icone, titulo, texto }) => (
+          <div key={titulo} className="flex gap-3 min-w-0">
+            <span className="shrink-0 h-11 w-11 rounded-full border border-accent/50 text-accent flex items-center justify-center">
+              <Icone className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[13px] font-extrabold uppercase tracking-[0.03em] text-ink leading-tight">{titulo}</p>
+              <p className="text-[12px] leading-[1.45] text-ink-muted mt-1">{texto}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function BannersCategoria({ onIrParaCategoria }: { onIrParaCategoria: (c: Categoria) => void }) {
+  const cats: Categoria[] = ['Novidades', 'Vestidos', 'Blusas', 'Calças', 'Conjuntos', 'Promoções'];
+  return (
+    <section id="categorias" aria-label="Categorias" className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 pt-10 scroll-mt-32">
+      <h2 className="font-display uppercase text-[clamp(1.8rem,6vw,2.8rem)] leading-none text-ink">
+        Categorias<span className="text-accent">.</span>
+      </h2>
+      <div className="mt-5 grid grid-cols-2 lg:grid-cols-3 gap-3">
+        {cats.map((cat, i) => (
+          <button
+            key={cat}
+            type="button"
+            onClick={() => onIrParaCategoria(cat)}
+            className={`group relative overflow-hidden rounded-2xl border text-left min-h-[104px] sm:min-h-[132px] p-4 sm:p-5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${i === cats.length - 1 ? 'bg-accent border-accent text-on-accent' : 'bg-surface border-line text-ink hover:border-accent'}`}
+          >
+            <span aria-hidden="true" className={`pointer-events-none absolute -right-3 -bottom-7 font-display text-[92px] leading-none ${i === cats.length - 1 ? 'text-black/15' : 'text-ink/[0.06]'}`}>
+              {cat.charAt(0)}
+            </span>
+            <span className="relative font-display uppercase text-[clamp(1.35rem,5.4vw,2.2rem)] leading-[0.98] block break-words">{cat}</span>
+            <span className={`relative mt-2 inline-block text-[11px] font-extrabold uppercase tracking-[0.16em] ${i === cats.length - 1 ? '' : 'text-accent'}`}>Ver peças →</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function NavInferior({ totalItensSacola, onAbrirSacola, onBuscar, onCategorias }: {
+  totalItensSacola: number;
+  onAbrirSacola: () => void;
+  onBuscar: () => void;
+  onCategorias: () => void;
+}) {
+  const item = 'flex flex-col items-center justify-center gap-1 min-h-[60px] text-[11px] font-bold uppercase tracking-[0.06em] text-ink-muted hover:text-ink cursor-pointer';
+  return (
+    <nav aria-label="Navegação inferior" className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-black/95 backdrop-blur-md border-t border-line pb-[env(safe-area-inset-bottom)]">
+      <div className="grid grid-cols-4">
+        <a href="#topo" className={item}><Home className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />Início</a>
+        <button type="button" onClick={onCategorias} className={item}><LayoutGrid className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />Categorias</button>
+        <button type="button" onClick={onBuscar} className={item}><Search className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />Buscar</button>
+        <button type="button" onClick={onAbrirSacola} className={`${item} relative`} aria-label={`Abrir sacola com ${totalItensSacola} itens`}>
+          <span className="relative">
+            <ShoppingBag className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
+            {totalItensSacola > 0 && (
+              <span className="absolute -top-2 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-on-accent text-[10px] font-extrabold tabular-nums flex items-center justify-center">{totalItensSacola}</span>
+            )}
+          </span>
+          Sacola
+        </button>
+      </div>
+    </nav>
   );
 }
